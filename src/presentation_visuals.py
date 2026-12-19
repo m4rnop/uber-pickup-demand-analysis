@@ -449,7 +449,7 @@ def write_summary(audit, boundaries, stats):
             ("heatmaps", "heatmap_day_vs_month", "Calendar day × month"),
         ]),
         ("maps_overview", [
-            ("point_maps", "usa_points_full", "United States"),
+            ("point_maps", "usa_points_full", "Study area in context"),
             ("point_maps", "outside_nyc_map", "Inside NYC (cyan) / outside NYC (orange)"),
             ("maps", "nyc_boroughs", "Five boroughs"),
             ("maps", "highlight_manhattan", "Manhattan highlight"),

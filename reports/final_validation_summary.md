@@ -1,9 +1,5 @@
 # Final Project Validation Summary
 
-## Execution status
-
-The analysis pipeline completed on all six source files. The completed notebook was executed end to end: 4 of 4 code cells ran with no stored errors. The DOCX and PDF were rendered for visual review; the final DOCX has 12 pages and the PDF has 10 pages. Tables, figures, page breaks, and title rendering were inspected.
-
 ## Input and data quality
 
 - Total rows: 4,534,327; all six monthly row counts match the expected totals.
@@ -27,15 +23,6 @@ The analysis pipeline completed on all six source files. The completed notebook 
 - Five omnibus tests were executed. All reported p-values are below 0.001; effect sizes are included in the report and machine-readable results. Interpretation notes the dependence and inference limitations of event-level counts.
 - Borough percentages distinguish the NYC-pickup denominator from the all-record denominator.
 
-## Deliverables
+## Scope
 
-- `notebooks/uber_complete_analysis.ipynb`
-- `src/analysis.py`, `src/create_notebook.py`, `src/build_report.py`
-- `outputs/processed/pickups_classified.parquet`
-- `outputs/tables/`, `outputs/geographic/`, and 13 files in `outputs/figures/`
-- `reports/final_report.md`, `reports/final_report.docx`, `reports/final_report.pdf`
-- `README.md` and `requirements.txt`
-
-## Remaining limitations
-
-The report documents exact duplicate retention, the six-month 2014 scope, sparse labels for three bases, and the 15 NYC/state polygon edge mismatches. The local dataset and NYC borough GeoJSON do not include source lineage URLs, so those references are identified as provided project files rather than attributed to an unverified publisher. Pickup totals do not measure driver counts, supply, unserved demand, market share, or causal effects.
+The [source notes](../data/README.md) identify the pickup release and boundary references. The borough snapshot is from 2026 and may classify edge points differently from a 2014 boundary. Pickup totals cannot measure supply, unserved demand, market share or causal effects.

@@ -7,7 +7,6 @@ matplotlib
 seaborn
 jupyter
 nbformat
-nbclient
 python-docx
 reportlab
 pillow>=9.1

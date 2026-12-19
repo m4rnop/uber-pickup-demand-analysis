@@ -65,7 +65,16 @@ def setup_output_directories():
     """Create output folders and configure a consistent chart style."""
     for p in (FIGURE_DIR, TABLE_DIR, GEOGRAPHIC_DIR, OUTPUT_DIR / "processed"):
         p.mkdir(parents=True, exist_ok=True)
-    sns.set_theme(style="whitegrid")
+    sns.set_theme(
+        style="whitegrid",
+        palette="colorblind",
+        rc={
+            "axes.titlepad": 14,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "grid.color": "#e4eaf0",
+        },
+    )
 
 
 def chi_square_survival_probability(statistic, degrees_of_freedom):
@@ -208,7 +217,7 @@ def load_and_classify():
     for month_key, source_path in sources.items():
         month_data = pd.read_csv(source_path, usecols=PICKUP_COLUMNS)
         month_data["month_file"] = month_key.title()
-        # Exact duplicates are flagged, never discarded. April duplicates retained.
+        # Without trip IDs, repeated rows may represent separate pickups.
         duplicate_count = month_data.duplicated(
             subset=["Date/Time", "Lat", "Lon", "Base"]
         ).sum()
@@ -281,7 +290,6 @@ def savefig(name):
 
 def charts(pickups, borough_geometries):
     """Create geographic and temporal charts from the classified pickup rows."""
-    # full USA coverage: coordinate density on geographic axes, with bounds shown in title
     plt.figure(figsize=(10, 6))
     plt.hexbin(
         pickups.Lon, pickups.Lat, gridsize=100, mincnt=1, bins="log", cmap="viridis"
@@ -289,12 +297,12 @@ def charts(pickups, borough_geometries):
     plt.colorbar(label="Pickup records per hexagon (log scale)")
     plt.xlabel("Longitude (degrees)")
     plt.ylabel("Latitude (degrees)")
-    plt.title("USA-level Uber pickup distribution, April–September 2014")
+    plt.title("Recorded pickup locations, April–September 2014")
     savefig("usa_pickup_hexbin.png")
     ext = pickups[~pickups.inside_nyc]
     plt.figure(figsize=(8, 5))
     ext.state_outside_nyc.replace("", "Unmatched").value_counts().plot.bar(
-        color="#4472C4"
+        color="#246889"
     )
     plt.ylabel("Pickup records")
     plt.xlabel("State classification (outside NYC only)")
@@ -337,7 +345,7 @@ def charts(pickups, borough_geometries):
     fig, ax = plt.subplots(figsize=(8, 8))
     borough_shapes.plot(
         column="pickup_count",
-        cmap="OrRd",
+        cmap="Blues",
         legend=True,
         edgecolor="white",
         linewidth=0.7,
@@ -347,7 +355,7 @@ def charts(pickups, borough_geometries):
     ax.set_axis_off()
     ax.set_title("NYC pickups by borough, April–September 2014")
     savefig("nyc_borough_choropleth.png")
-    counts.sort_values().plot.barh(figsize=(8, 4), color="#4472C4")
+    counts.sort_values().plot.barh(figsize=(8, 4), color="#246889")
     plt.xlabel("Pickups (NYC records only)")
     plt.ylabel("Borough")
     plt.title("Pickup counts by NYC borough")
@@ -361,11 +369,12 @@ def charts(pickups, borough_geometries):
     savefig("monthly_demand.png")
     plt.figure(figsize=(9, 4))
     pickups.groupby("hour").size().reindex(range(24), fill_value=0).plot.bar(
-        color="#4472C4"
+        color="#246889"
     )
     plt.xlabel("Hour of day (local timestamp)")
     plt.ylabel("Pickup records")
-    plt.title("Pickup demand by hour")
+    plt.xticks(rotation=0)
+    plt.title("Recorded pickups by hour")
     savefig("hourly_demand.png")
     weekday_names = [
         "Monday",
@@ -384,7 +393,7 @@ def charts(pickups, borough_geometries):
         .reindex(range(7))
     )
     plt.figure(figsize=(9, 4))
-    average_by_weekday.plot.bar(color="#4472C4")
+    average_by_weekday.plot.bar(color="#246889")
     plt.xticks(range(7), weekday_names, rotation=25, ha="right")
     plt.xlabel("Day of week")
     plt.ylabel("Mean pickups per calendar date")
@@ -394,17 +403,29 @@ def charts(pickups, borough_geometries):
         index=range(7), columns=range(24), fill_value=0
     )
     plt.figure(figsize=(12, 4))
-    sns.heatmap(hm, cmap="mako")
-    plt.xlabel("Hour")
-    plt.ylabel("Day (Monday=0)")
+    sns.heatmap(
+        hm,
+        cmap="mako",
+        yticklabels=weekday_names,
+        cbar_kws={"label": "Pickups", "format": "{x:,.0f}"},
+    )
+    plt.yticks(rotation=0)
+    plt.xlabel("Hour of day (local time)")
+    plt.ylabel("")
     plt.title("Pickup count by day of week and hour")
     savefig("day_hour_heatmap.png")
     mh = pd.crosstab(pickups.month, pickups.hour).reindex(
         index=range(4, 10), columns=range(24), fill_value=0
     )
     plt.figure(figsize=(12, 4))
-    sns.heatmap(mh, cmap="mako")
-    plt.xlabel("Hour")
+    sns.heatmap(
+        mh,
+        cmap="mako",
+        yticklabels=["April", "May", "June", "July", "August", "September"],
+        cbar_kws={"label": "Pickups", "format": "{x:,.0f}"},
+    )
+    plt.yticks(rotation=0)
+    plt.xlabel("Hour of day (local time)")
     plt.ylabel("Month")
     plt.title("Pickup count by month and hour")
     savefig("month_hour_heatmap.png")
@@ -417,7 +438,7 @@ def charts(pickups, borough_geometries):
         .unstack(0)
     )
     daily_hour.plot(figsize=(10, 5))
-    plt.xlabel("Hour")
+    plt.xlabel("Hour of day (local time)")
     plt.ylabel("Mean pickups per calendar date")
     plt.title("Average hourly pickups per date: weekdays and weekends")
     savefig("weekday_weekend.png")
@@ -426,7 +447,7 @@ def charts(pickups, borough_geometries):
         index=range(24), columns=BOROUGH_ORDER, fill_value=0
     )
     hourly.plot(figsize=(10, 5))
-    plt.xlabel("Hour")
+    plt.xlabel("Hour of day (local time)")
     plt.ylabel("Share of borough pickups")
     plt.title("Normalized hourly profile by NYC borough")
     savefig("borough_hourly_profiles.png")
@@ -653,7 +674,7 @@ def stats_and_tables(pickups, quality):
     )
     base_hour = pd.crosstab(pickups.hour, pickups.Base, normalize="columns")
     base_hour.plot(figsize=(10, 5))
-    plt.xlabel("Hour")
+    plt.xlabel("Hour of day (local time)")
     plt.ylabel("Share of each base's pickups")
     plt.title("Normalized hourly pickup profiles by Uber base")
     savefig("base_hourly_profiles.png")
@@ -682,7 +703,6 @@ def main():
     pickups, borough_geometries, quality = load_and_classify()
     charts(pickups, borough_geometries)
     results = stats_and_tables(pickups, quality)
-    # Core validation and machine-readable result snapshot.
     results_json = {
         k: (v.to_dict() if isinstance(v, (pd.Series, pd.DataFrame)) else v)
         for k, v in results.items()
@@ -721,7 +741,9 @@ def main():
     (TABLE_DIR / "results.json").write_text(
         json.dumps(results_json, indent=2, default=str)
     )
-    print(json.dumps(results_json, indent=2, default=str))
+    print(
+        f"{results_json['n']:,} records processed, {results_json['nyc_n']:,} inside NYC."
+    )
 
 
 if __name__ == "__main__":

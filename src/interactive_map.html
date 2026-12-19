@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -42,29 +42,29 @@ details{margin:.45rem 0}summary{padding:.5rem .65rem;border-radius:9px;font-size
 </style>
 </head>
 <body>
-<header><div><h1>Uber Pickup Explorer</h1><p>New York City และพื้นที่โดยรอบ · เม.ย.–ก.ย. 2014</p></div><div><strong id="dataset"></strong><p>รายการในชุดข้อมูล</p></div></header>
+<header><div><h1>Uber Pickup Explorer</h1><p>New York City and surrounding areas · Apr–Sep 2014</p></div><div><strong id="dataset"></strong><p>records in dataset</p></div></header>
 <main>
-<aside aria-label="ตัวกรองแผนที่">
-<h2>มุมมองแผนที่</h2>
-<div class="modes"><button data-mode="heat" aria-pressed="true">Heatmap</button><button data-mode="hex" aria-pressed="false">Hexbin</button><button data-mode="point" aria-pressed="false">จุดรับ</button></div>
-<h2>ตัวกรอง</h2>
+<aside aria-label="Map filters">
+<h2>Map view</h2>
+<div class="modes"><button data-mode="heat" aria-pressed="true">Heatmap</button><button data-mode="hex" aria-pressed="false">Hexbin</button><button data-mode="point" aria-pressed="false">Points</button></div>
+<h2>Filters</h2>
 <div id="filters"></div>
-<fieldset><legend>ช่วงชั่วโมง</legend><div id="presets" class="presets"></div><div class="clock-fields"><label>จาก<select id="start" aria-label="ชั่วโมงเริ่มต้น"></select></label><label>ถึง<select id="end" aria-label="ชั่วโมงสุดท้าย"></select></label></div><small>เวลาท้องถิ่น รวมชั่วโมงสิ้นสุด</small></fieldset>
-<fieldset><legend id="sizeLabel">รัศมี Heatmap</legend><output id="sizeValue"></output><input id="size" aria-labelledby="sizeLabel" type="range"></fieldset>
-<div class="actions"><button id="reset">ล้างตัวกรอง</button><button id="fit">ซูมไปพื้นที่ที่เลือก</button></div>
-<p><a class="chart-jump" href="#summary">ดูกราฟสรุป</a></p>
+<fieldset><legend>Hour range</legend><div id="presets" class="presets"></div><div class="clock-fields"><label>From<select id="start" aria-label="Start hour"></select></label><label>To<select id="end" aria-label="End hour"></select></label></div><small>Local time, including the end hour</small></fieldset>
+<fieldset><legend id="sizeLabel">Heatmap radius</legend><output id="sizeValue"></output><input id="size" aria-labelledby="sizeLabel" type="range"></fieldset>
+<div class="actions"><button id="reset">Reset filters</button><button id="fit">Fit selection</button></div>
+<p><a class="chart-jump" href="#summary">View charts</a></p>
 </aside>
-<section class="map" aria-label="แผนที่จุดรับผู้โดยสาร">
-<canvas id="map" tabindex="0" aria-label="แผนที่ ลากเพื่อเลื่อน เลื่อนล้อเมาส์หรือกดปุ่มบวกลบเพื่อซูม ใช้ปุ่มลูกศรเพื่อเลื่อน"></canvas>
-<div class="overlay stats" role="status" id="stats">กำลังโหลดข้อมูล…</div>
-<div class="overlay zoom"><button id="plus" aria-label="ซูมเข้า">+</button><button id="minus" aria-label="ซูมออก">−</button><button id="home" aria-label="กลับมุมมอง NYC" title="กลับมุมมอง NYC">NYC</button><button id="region" aria-label="ดูทั้งภูมิภาค" title="ดูทั้งภูมิภาค">ทั้งหมด</button></div>
+<section class="map" aria-label="Pickup map">
+<canvas id="map" tabindex="0" aria-label="Drag or use arrow keys to pan. Scroll or use plus and minus to zoom."></canvas>
+<div class="overlay stats" role="status" id="stats">Loading data…</div>
+<div class="overlay zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="home" aria-label="Return to NYC" title="Return to NYC">NYC</button><button id="region" aria-label="Show full region" title="Show full region">All</button></div>
 <div class="overlay key"><strong id="keyTitle"></strong><div class="ramp" id="ramp"></div><small id="keyHelp"></small></div>
 <div class="tip" id="tip" hidden></div>
 </section>
 </main>
 <section class="report" id="summary" aria-labelledby="summaryTitle">
-<div class="report-head"><div><h2 id="summaryTitle">กราฟสรุป Pickup</h2><p id="chartStatus" role="status">กำลังโหลดข้อมูล…</p></div>
-<label>ข้อมูลในกราฟ<select id="chartScope"><option value="filtered">ทั้งหมดตามตัวกรอง</option><option value="viewport">เฉพาะกรอบแผนที่</option></select></label></div>
+<div class="report-head"><div><h2 id="summaryTitle">Pickup summary</h2><p id="chartStatus" role="status">Loading data…</p></div>
+<label>Chart scope<select id="chartScope"><option value="filtered">All filtered pickups</option><option value="viewport">Visible area only</option></select></label></div>
 <div class="chart-grid" id="charts"></div>
 </section>
 <script id="pickup-data" type="application/octet-stream">__PICKUPS__</script>
@@ -175,7 +175,7 @@ self.onmessage = async ({data: m}) => {
 'use strict';
 const meta=JSON.parse(document.getElementById('map-metadata').textContent);
 if (!meta) {
-  const message='ไฟล์นี้เป็นต้นฉบับ กรุณาเปิด outputs/interactive_map/index.html';
+  const message='This is the template. Open outputs/interactive_map/index.html';
   document.getElementById('stats').textContent=message;
   document.getElementById('chartStatus').textContent=message;
   throw new Error(message);
@@ -203,27 +203,27 @@ const layers=meta.layers.map(layer=>({...layer,
 const boroughLabels={Manhattan:[-73.97,40.78],Brooklyn:[-73.95,40.64],Queens:[-73.83,40.725],Bronx:[-73.87,40.87],'Staten Island':[-74.15,40.58]};
 const nyc=[-74.27,40.47,-73.68,40.93], region=[-75.08,39.5,-71.87,42.25];
 const config={
-  heat:{label:'รัศมี Heatmap',min:10,max:70,value:33,title:'ความหนาแน่นโดยประมาณ',help:'สีฟ้าแสดงความหนาแน่นต่ำ สีเหลืองแสดงความหนาแน่นสูงในพื้นที่ที่กำลังดู'},
-  hex:{label:'รัศมีช่องหกเหลี่ยม',min:7,max:55,value:22,title:'ยอด Pickup ต่อช่อง',help:'คลิกช่องเพื่อดูจำนวน pickup ที่อยู่ในกรอบแผนที่'},
-  point:{label:'ขนาดจุด',min:1,max:9,value:3,title:'ตำแหน่ง Pickup',help:'แสดงได้สูงสุด 45,000 จุดต่อมุมมอง ซูมเข้าเพื่อดูจุดละเอียดขึ้น'}
+  heat:{label:'Heatmap radius',min:10,max:70,value:33,title:'Estimated density',help:'Blue indicates low density and yellow indicates high density within the current view.'},
+  hex:{label:'Hexagon radius',min:7,max:55,value:22,title:'Pickups per hexagon',help:'Click a cell to see pickup counts in the current view'},
+  point:{label:'Point size',min:1,max:9,value:3,title:'Pickup locations',help:'Up to 45,000 points per view. Zoom in for more detail.'}
 };
 let v={w:0,h:0,cx:0,cy:0,s:1}, dpr=1, mode='heat', result, ready=false, inFlight=false;
 let revision=0, queued=false, renderFrame=0, dragStart, dragged=false;
 const contacts=new Map();
 $('dataset').textContent=f.format(meta.count);
-const months=['เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'];
-const days=['จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์','อาทิตย์'];
-const filterSets=[['month','เดือน',months],['day','วันในสัปดาห์',days],
-                  ['area','พื้นที่',meta.areas],['base','รหัส Base',meta.bases]];
+const months=['Apr','May','Jun','Jul','Aug','Sep'];
+const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const filterSets=[['month','Month',months],['day','Day of week',days],
+                  ['area','Area',meta.areas],['base','Base code',meta.bases]];
 const inputs={}, filterChoice={}, summaries={};
-const areaLabels=[...meta.areas.slice(0,5),'นอก NYC','NYC ไม่ระบุ borough'];
+const areaLabels=[...meta.areas.slice(0,5),'Outside NYC','NYC, unknown borough'];
 for (const [key,title,labels] of filterSets) {
   const details=document.createElement('details'), summary=document.createElement('summary');
   const options=document.createElement('div');
   options.className='options';
   filterChoice[key]=new Set();
   const display=key==='area'?areaLabels:labels;
-  inputs[key]=['ทั้งหมด',...display].map((text,index)=>{
+  inputs[key]=['All',...display].map((text,index)=>{
     const button=document.createElement('button');
     button.textContent=text;
     if(index===0)button.className='all';
@@ -244,8 +244,8 @@ for (const [key,title,labels] of filterSets) {
 function updateFilterSummaries(){
   for(const [key,title,labels] of filterSets){
     const choice=filterChoice[key], display=key==='area'?areaLabels:labels;
-    const caption=choice.size===0?'ทั้งหมด':choice.size===1?display[[...choice][0]]:
-      choice.size+' ที่เลือก';
+    const caption=choice.size===0?'All':choice.size===1?display[[...choice][0]]:
+      choice.size+' selected';
     summaries[key].textContent=title+' · '+caption;
     inputs[key].forEach((button,index)=>button.setAttribute('aria-pressed',
       index===0?choice.size===0:choice.has(index-1)));
@@ -260,7 +260,7 @@ for(const id of ['start','end']){
     updateHours();invalidate();
   });
 }
-const hourPresets=[['ทั้งวัน',0,23],['เช้า',6,11],['บ่าย',12,16],['เย็น',17,20],['กลางคืน',21,23],['หลังเที่ยงคืน',0,5]];
+const hourPresets=[['All day',0,23],['Morning',6,11],['Afternoon',12,16],['Evening',17,20],['Night',21,23],['Overnight',0,5]];
 const presetButtons=hourPresets.map(([name,start,end])=>{
   const button=document.createElement('button');
   button.textContent=name;
@@ -280,9 +280,9 @@ function areaSelected(index){
   return !choice.size||choice.has(index);
 }
 const chartSpecs=[
-  ['hour','ตามชั่วโมง',hourLabels,false],['day','ตามวันในสัปดาห์',days,false],
-  ['month','ตามเดือน',months,false],['area','ตามพื้นที่',areaLabels,true],
-  ['base','ตาม รหัส Base',meta.bases,true]
+  ['hour','By hour',hourLabels,false],['day','By weekday',days,false],
+  ['month','By month',months,false],['area','By area',areaLabels,true],
+  ['base','By base',meta.bases,true]
 ];
 const chartElements=chartSpecs.map(([key,title,,horizontal])=>{
   const section=document.createElement('section'), heading=document.createElement('h3');
@@ -298,20 +298,20 @@ function renderCharts(){
   const viewport=$('chartScope').value==='viewport';
   const count=viewport?result.visible:result.total;
   const stats=viewport?result.viewportStats:result.filteredStats;
-  $('chartStatus').textContent=f.format(count)+' รายการ · '+(viewport?
-    'จุดที่อยู่ในกรอบแผนที่':'ทุกรายการที่ตรงกับตัวกรอง');
+  $('chartStatus').textContent=f.format(count)+' records · '+(viewport?
+    'Visible pickups':'All filtered pickups');
   chartSpecs.forEach(([key,,labels,horizontal],i)=>{
     const {note,list}=chartElements[i], values=stats[key], max=Math.max(...values);
     const maxIndex=values.indexOf(max);
-    note.textContent=max?('สูงสุด '+labels[maxIndex]+' · '+f.format(max)+' รายการ'):
-      'ไม่มีรายการในช่วงที่เลือก';
+    note.textContent=max?('Peak '+labels[maxIndex]+' · '+f.format(max)+' records'):
+      'No records in this range';
     const indices=labels.map((_,index)=>index);
     if(horizontal)indices.sort((a,b)=>values[b]-values[a]);
     list.replaceChildren(...indices.map(index=>{
       const row=document.createElement('li'), label=document.createElement('span');
       const track=document.createElement('span'), bar=document.createElement('i');
       const value=values[index], ratio=max?value/max:0;
-      row.title=labels[index]+(key==='hour'?':00':'')+' · '+f.format(value)+' รายการ';
+      row.title=labels[index]+(key==='hour'?':00':'')+' · '+f.format(value)+' records';
       row.setAttribute('aria-label',row.title);
       label.textContent=key==='hour'&&index%3!==0?'':labels[index];
       track.className=horizontal?'rank-track':'bar-slot';
@@ -354,20 +354,20 @@ const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));
 const worker=new Worker(url);
 URL.revokeObjectURL(url);
 worker.onmessage=({data})=>{
-  if(data.error){$('stats').textContent='โหลดข้อมูลไม่สำเร็จ · '+data.error;return;}
+  if(data.error){$('stats').textContent='Could not load data · '+data.error;return;}
   if(data.ready){ready=true; dispatch();return;}
   inFlight=false;
   if(data.id===revision){
     result=data;
     renderCharts();
-    $('stats').innerHTML=`ตามตัวกรอง <strong>${f.format(data.total)}</strong> · ในแผนที่ <strong>${f.format(data.visible)}</strong>`;
-    if(mode==='point'&&data.visible>45000) $('stats').append(' · แสดงตัวอย่าง 45,000 จุด');
-    if(!data.visible) $('stats').append(data.total?' · ลองเลื่อนหรือซูมออก':' · ไม่มีรายการตรงกับตัวกรอง');
+    $('stats').innerHTML=`Filtered <strong>${f.format(data.total)}</strong> · Visible <strong>${f.format(data.visible)}</strong>`;
+    if(mode==='point'&&data.visible>45000) $('stats').append(' · Showing a sample of 45,000 points');
+    if(!data.visible) $('stats').append(data.total?' · Try panning or zooming out':' · No matching pickups');
     paintSoon();
   }
   if(queued) dispatch();
 };
-worker.onerror=event=>{$('stats').textContent='เปิดตัวประมวลผลแผนที่ไม่สำเร็จ · '+event.message;};
+worker.onerror=event=>{$('stats').textContent='Could not start the map worker · '+event.message;};
 const source=$('pickup-data');
 worker.postMessage({kind:'load',payload:source.textContent,bases:meta.bases.length,areas:meta.areas.length});
 source.remove();
@@ -383,7 +383,7 @@ function dispatch(){
 }
 function invalidate(){
   revision++; queued=true;$('tip').hidden=true;
-  if(ready) $('stats').textContent='กำลังอัปเดต…';
+  if(ready) $('stats').textContent='Updating…';
   paintSoon();
 }
 function paintSoon(){
